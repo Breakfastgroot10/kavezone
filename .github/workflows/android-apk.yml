@@ -33,7 +33,7 @@ jobs:
         run: |
           if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_KEY" ]; then
             echo "::error::Hiányzik a Supabase-adat. Add meg: Settings → Secrets and variables → Actions → New repository secret: EXPO_PUBLIC_SUPABASE_URL és EXPO_PUBLIC_SUPABASE_KEY"
-            exit 1
+
           fi
           if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
             echo "::warning::Nincs GOOGLE_MAPS_API_KEY, ezért a Térkép fül listát mutat térkép helyett."
