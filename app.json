@@ -1,0 +1,80 @@
+{
+  "expo": {
+    "name": "KávéZone",
+    "slug": "kavezone",
+    "scheme": "kavezone",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "hu.kavezone.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "hu",
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "package": "hu.kavezone.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1F5E4A"
+      },
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "locales": {
+      "hu": "./locales/hu.json",
+      "en": "./locales/en.json"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#1F5E4A",
+          "dark": {
+            "backgroundColor": "#133A2E"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "A kamerával olvasod be a kávézó QR-kódját, és ezzel fotózod le a kávédat az értékeléshez.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "A helyzeted alapján ellenőrizzük, hogy tényleg a kávézóban vagy, amikor beolvasod a QR-kódot és értékelsz."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "A kamerával olvasod be a kávézó QR-kódját, és ezzel fotózod le a kávédat az értékeléshez.",
+          "photosPermission": "A KávéZone nem fér hozzá a fotótáradhoz; a kávédat helyben, a kamerával fotózod le.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

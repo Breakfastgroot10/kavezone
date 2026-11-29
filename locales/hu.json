@@ -1,0 +1,6 @@
+{
+  "NSCameraUsageDescription": "A kamerával olvasod be a kávézó QR-kódját, és ezzel fotózod le a kávédat az értékeléshez.",
+  "NSLocationWhenInUseUsageDescription": "A helyzeted alapján ellenőrizzük, hogy tényleg a kávézóban vagy, amikor beolvasod a QR-kódot és értékelsz.",
+  "NSPhotoLibraryUsageDescription": "A KávéZone nem fér hozzá a fotótáradhoz; a kávédat helyben, a kamerával fotózod le.",
+  "CFBundleDisplayName": "KávéZone"
+}
