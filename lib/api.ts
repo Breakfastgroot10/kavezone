@@ -1,4 +1,5 @@
-import { supabase, PHOTO_BUCKET } from './supabase';
+import { supabase, PHOTO_BUCKET, DEMO } from './supabase';
+import * as demo from './demo';
 
 export type Cafe = {
   id: string;
@@ -136,6 +137,7 @@ export function isPartnerActive(c: Pick<Cafe, 'is_partner' | 'partner_until'>): 
 
 // ---------- kávézók ----------
 export async function listCafes(): Promise<CafeWithStats[]> {
+  if (DEMO) return demo.listCafes();
   const [cafes, stats] = await Promise.all([
     supabase.from('cafes').select('*').order('name'),
     supabase.from('cafe_stats').select('*'),
@@ -145,6 +147,7 @@ export async function listCafes(): Promise<CafeWithStats[]> {
 }
 
 export async function getCafe(id: string): Promise<CafeWithStats> {
+  if (DEMO) return demo.getCafe(id);
   const [cafe, stats] = await Promise.all([
     supabase.from('cafes').select('*').eq('id', id).single(),
     supabase.from('cafe_stats').select('*').eq('cafe_id', id).maybeSingle(),
@@ -154,12 +157,14 @@ export async function getCafe(id: string): Promise<CafeWithStats> {
 }
 
 export async function listReviews(cafeId: string, limit = 30): Promise<Review[]> {
+  if (DEMO) return demo.listReviews(cafeId, limit);
   return check(
     await supabase.from('public_reviews').select('*').eq('cafe_id', cafeId).order('created_at', { ascending: false }).limit(limit),
   ) as Review[];
 }
 
 export async function listUserReviews(userId: string, limit = 30): Promise<Review[]> {
+  if (DEMO) return demo.listUserReviews(userId, limit);
   return check(
     await supabase.from('public_reviews').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(limit),
   ) as Review[];
@@ -167,6 +172,7 @@ export async function listUserReviews(userId: string, limit = 30): Promise<Revie
 
 /** Ahol már jártál (legalább egy QR-aktiválás). */
 export async function visitedCafeIds(): Promise<Set<string>> {
+  if (DEMO) return demo.visitedCafeIds();
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return new Set();
   const rows = check(await supabase.from('checkins').select('cafe_id').eq('user_id', u.user.id)) as { cafe_id: string }[];
@@ -175,6 +181,7 @@ export async function visitedCafeIds(): Promise<Set<string>> {
 
 /** Az adatbázis csak azokat az akciókat adja vissza, ahol már jártál. */
 export async function listDeals(cafeId?: string): Promise<(Deal & { cafes: { name: string } | null })[]> {
+  if (DEMO) return demo.listDeals(cafeId);
   let q = supabase.from('deals').select('id, cafe_id, title, description, cost_points, valid_until, cafes(name)').eq('active', true);
   if (cafeId) q = q.eq('cafe_id', cafeId);
   const rows = check(await q.order('cost_points')) as (Deal & { cafes: { name: string } | null })[];
@@ -183,26 +190,31 @@ export async function listDeals(cafeId?: string): Promise<(Deal & { cafes: { nam
 
 // ---------- hírek ----------
 export async function listArticles(): Promise<Article[]> {
+  if (DEMO) return demo.listArticles();
   return check(await supabase.from('articles').select('*').order('published_at', { ascending: false }).limit(50)) as Article[];
 }
 
 export async function getArticle(id: string): Promise<Article> {
+  if (DEMO) return demo.getArticle(id);
   return check(await supabase.from('articles').select('*').eq('id', id).single()) as Article;
 }
 
 // ---------- QR-aktiválás ----------
 export async function checkIn(token: string, lat: number, lng: number) {
+  if (DEMO) return demo.checkIn(token, lat, lng);
   const rows = check(await supabase.rpc('check_in', { p_token: token, p_lat: lat, p_lng: lng })) as
     { checkin_id: string; cafe_id: string; cafe_name: string; expires_at: string; distance: number }[];
   return rows[0];
 }
 
 export async function getActiveCheckin(): Promise<ActiveCheckin | null> {
+  if (DEMO) return demo.getActiveCheckin();
   const rows = check(await supabase.rpc('active_checkin')) as ActiveCheckin[];
   return rows[0] ?? null;
 }
 
 export async function leaveCafe(): Promise<void> {
+  if (DEMO) return demo.leaveCafe();
   check(await supabase.rpc('leave_cafe'));
 }
 
@@ -222,6 +234,7 @@ export type ReviewInput = {
 };
 
 export async function submitReview(r: ReviewInput) {
+  if (DEMO) return demo.submitReview(r);
   const rows = check(
     await supabase.rpc('submit_review', {
       p_cafe: r.cafeId,
@@ -240,64 +253,77 @@ export async function submitReview(r: ReviewInput) {
   return rows[0];
 }
 
-export async function uploadPhoto(userId: string, bytes: Uint8Array): Promise<string> {
+export async function uploadPhoto(userId: string, bytes: Uint8Array, localUri: string): Promise<string> {
+  if (DEMO) return demo.uploadPhoto(localUri);
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   check(await supabase.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false }));
   return path;
 }
 
 export async function deleteReview(id: string, photoPath: string | null) {
+  if (DEMO) return demo.deleteReview(id);
   check(await supabase.from('reviews').delete().eq('id', id));
   if (photoPath) await supabase.storage.from(PHOTO_BUCKET).remove([photoPath]);
 }
 
 export async function reportReview(reviewId: string, reason: string, note?: string) {
+  if (DEMO) return demo.reportReview(reviewId);
   check(await supabase.rpc('report_review', { p_review: reviewId, p_reason: reason, p_note: note ?? null }));
 }
 
 export async function blockUser(myId: string, otherId: string) {
+  if (DEMO) return demo.blockUser(otherId);
   check(await supabase.from('blocks').upsert({ user_id: myId, blocked_id: otherId }));
 }
 
 // ---------- pontok és kuponok ----------
 export async function myPoints(): Promise<PointsRow[]> {
+  if (DEMO) return demo.myPoints();
   return check(await supabase.rpc('my_points')) as PointsRow[];
 }
 
 export async function redeemDeal(dealId: string) {
+  if (DEMO) return demo.redeemDeal(dealId);
   const rows = check(await supabase.rpc('redeem_deal', { p_deal: dealId })) as { redemption_id: string; code: string; expires_at: string }[];
   return rows[0];
 }
 
 export async function myRedemptions(limit = 30): Promise<Redemption[]> {
+  if (DEMO) return demo.myRedemptions(limit);
   return check(
     await supabase.from('redemptions').select('*, deals(title), cafes(name)').order('created_at', { ascending: false }).limit(limit),
   ) as Redemption[];
 }
 
 export async function getRedemption(id: string): Promise<Redemption> {
+  if (DEMO) return demo.getRedemption(id);
   return check(await supabase.from('redemptions').select('*, deals(title), cafes(name)').eq('id', id).single()) as Redemption;
 }
 
 // ---------- profil ----------
 export async function getProfile(id: string): Promise<Profile | null> {
+  if (DEMO) return demo.getProfile(id);
   return check(await supabase.from('profiles').select('*').eq('id', id).maybeSingle()) as Profile | null;
 }
 
 export async function updateProfile(id: string, patch: Partial<Omit<Profile, 'id' | 'is_admin'>>) {
+  if (DEMO) return demo.updateProfile(patch);
   check(await supabase.from('profiles').update(patch).eq('id', id));
 }
 
 export async function userStats(userId?: string): Promise<UserStats> {
+  if (DEMO) return demo.userStats();
   const rows = check(await supabase.rpc('user_stats', userId ? { p_user: userId } : {})) as UserStats[];
   return rows[0] ?? { reviews: 0, photos: 0, cafes: 0, max_at: 0, on_site: 0, long_reviews: 0, redemptions: 0 };
 }
 
 export async function applyPartner(userId: string, a: { cafe_name: string; address: string; contact: string; message: string }) {
+  if (DEMO) return demo.applyPartner();
   check(await supabase.from('partner_applications').insert({ user_id: userId, ...a }));
 }
 
 export async function deleteMyAccount(userId: string) {
+  if (DEMO) return demo.deleteMyAccount();
   // előbb a saját fotók törlése a tárolóból, aztán a fiók
   const { data } = await supabase.storage.from(PHOTO_BUCKET).list(userId, { limit: 1000 });
   if (data && data.length) await supabase.storage.from(PHOTO_BUCKET).remove(data.map((f) => `${userId}/${f.name}`));

@@ -9,6 +9,7 @@ import { useT } from '@/lib/i18n';
 import { useTheme, radius } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { useCheckin, formatClock } from '@/lib/checkin';
+import { DEMO } from '@/lib/supabase';
 import { errorText } from '@/lib/errors';
 import { Button, Card, Empty, Notice, Row, Screen, Txt } from '@/components/ui';
 
@@ -103,7 +104,7 @@ function Scanner() {
         {busy ? <Notice tone="accent" icon="locate">{t('scan.checking')}</Notice> : null}
         {error ? <Notice tone="danger" icon="alert-circle">{error}</Notice> : null}
         <View style={{ backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: radius.md, padding: 12 }}>
-          <Txt variant="small" style={{ color: '#fff' }}>{t('scan.rules')}</Txt>
+          <Txt variant="small" style={{ color: '#fff' }}>{DEMO ? t('demo.scanHint') : t('scan.rules')}</Txt>
         </View>
       </View>
     </View>

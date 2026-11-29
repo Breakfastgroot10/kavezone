@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { supabase } from '@/lib/supabase';
+import { supabase, DEMO } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth';
 import { updateProfile } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useTheme, radius } from '@/lib/theme';
@@ -13,6 +14,33 @@ const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? '';
 
 /** Belépés e-mailes egyszer használatos kóddal (jelszó nélkül). Jelszavas mód: az App Store-ellenőrök fiókjához. */
 export default function Login() {
+  return DEMO ? <DemoLogin /> : <EmailLogin />;
+}
+
+/** Demó mód: belépés szerver és e-mail nélkül. */
+function DemoLogin() {
+  const c = useTheme();
+  const { t } = useT();
+  const router = useRouter();
+  const { signInDemo } = useAuth();
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Screen edges={['bottom']}>
+      <View style={{ alignItems: 'center', gap: 10, paddingTop: 8 }}>
+        <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="cafe" size={38} color={c.onAccent} />
+        </View>
+        <Txt variant="h2" style={{ textAlign: 'center' }}>{t('login.demoTitle')}</Txt>
+        <Txt variant="muted" style={{ textAlign: 'center' }}>{t('login.demoText')}</Txt>
+      </View>
+      <Field label={t('profileEdit.name')} value={name} onChangeText={setName} maxLength={40} placeholder="Bence" />
+      <Button title={t('login.demoCta')} icon="log-in" loading={busy} onPress={async () => { setBusy(true); await signInDemo(name); setBusy(false); router.back(); }} />
+    </Screen>
+  );
+}
+
+function EmailLogin() {
   const c = useTheme();
   const { t } = useT();
   const router = useRouter();

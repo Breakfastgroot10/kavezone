@@ -8,7 +8,6 @@ import { View } from 'react-native';
 import { I18nProvider, useT } from '@/lib/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { CheckinProvider } from '@/lib/checkin';
-import { isConfigured } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { Button, Empty, Screen } from '@/components/ui';
@@ -46,13 +45,6 @@ function Root() {
     AsyncStorage.getItem(ONBOARDING_KEY).then((v) => { if (!v) router.push('/onboarding'); }).catch(() => {});
   }, [splashDone, router]);
 
-  if (!isConfigured) {
-    return (
-      <Screen>
-        <Empty icon="construct" title="Hiányzik a .env fájl" text="Másold le a .env.example fájlt .env néven, írd bele a Supabase URL-t és kulcsot, majd indítsd újra: npx expo start --clear" />
-      </Screen>
-    );
-  }
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.splash }} />;
 
   return (

@@ -264,6 +264,14 @@ const D = {
   'onb.next': ['Tovább', 'Next'],
   'onb.start': ['Kezdjük!', "Let's go!"],
 
+  // demó mód
+  'demo.banner': ['Demó mód: kitalált kávézók, minden adat a telefonodon marad. A kávézók oldalán QR-kód nélkül is aktiválhatsz, a pontok 1 perc után beválthatók.', 'Demo mode: made-up cafés, all data stays on your phone. You can check in without a QR code on café pages; points are redeemable after 1 minute.'],
+  'demo.activate': ['Demó: aktiválás QR nélkül', 'Demo: check in without QR'],
+  'demo.scanHint': ['Demó módban nincs igazi QR-kód: nyiss meg egy partnerkávézót, és nyomd meg a „Demó: aktiválás QR nélkül” gombot.', 'There are no real QR codes in demo mode: open a partner café and tap "Demo: check in without QR".'],
+  'login.demoTitle': ['Belépés demó módban', 'Sign in to the demo'],
+  'login.demoText': ['Nincs szerver, nincs e-mail: csak add meg, milyen néven jelenjenek meg az értékeléseid.', 'No server, no email: just choose the name shown on your reviews.'],
+  'login.demoCta': ['Belépés', 'Sign in'],
+
   // hibák
   'err.invalid_qr': ['Ez nem KávéZone QR-kód, vagy már lecserélték.', "This isn't a KávéZone QR code, or it has been replaced."],
   'err.not_partner': ['Ez a kávézó jelenleg nem partner.', "This café isn't a partner right now."],

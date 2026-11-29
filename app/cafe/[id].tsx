@@ -7,7 +7,7 @@ import {
   blockUser, deleteReview, getCafe, listDeals, listReviews, myPoints, redeemDeal, reportReview, visitedCafeIds,
   type CafeWithStats, type Deal, type Review,
 } from '@/lib/api';
-import { photoUrl } from '@/lib/supabase';
+import { photoUrl, DEMO } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { useCheckin, formatClock } from '@/lib/checkin';
 import { useT } from '@/lib/i18n';
@@ -24,7 +24,7 @@ export default function CafeScreen() {
   const { t, lang, num, date } = useT();
   const router = useRouter();
   const { userId } = useAuth();
-  const { active, secondsLeft } = useCheckin();
+  const { active, secondsLeft, activateDemo } = useCheckin();
   const [cafe, setCafe] = useState<CafeWithStats | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -171,6 +171,13 @@ export default function CafeScreen() {
             <Row gap={8}><Ionicons name="qr-code" size={20} color={c.accent} /><Txt variant="h3">{t('cafe.scanTitle')}</Txt></Row>
             <Txt variant="muted">{t('cafe.scanText')}</Txt>
             <Button title={t('cafe.scanCta')} icon="scan" onPress={() => router.push('/scan')} />
+            {DEMO ? (
+              <Button variant="secondary" icon="flash" title={t('demo.activate')}
+                onPress={async () => {
+                  if (!userId) { router.push('/login'); return; }
+                  try { await activateDemo(cafeId); load(); } catch (e) { Alert.alert(errorText(e, t)); }
+                }} />
+            ) : null}
           </Card>
         )
       ) : (

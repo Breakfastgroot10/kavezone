@@ -2,7 +2,7 @@
 
 A projekt be van állítva úgy, hogy a **GitHub magától elkészítse az androidos telepítőfájlt (APK)** minden feltöltés után. Az APK a repository **Releases** oldalára kerül, onnan töltöd le a telefonra. Ehhez nem kell Expo-build, Mac vagy Google Play-fiók.
 
-> Előfeltétel: a Supabase-projekt legyen kész (README 2. lépés), mert az app onnan kapja az adatokat.
+> **Supabase nélkül is működik:** ha nem adsz meg Supabase-adatokat, **demó változat** készül kitalált kávézókkal, és minden a telefonon tárolódik. Kipróbáláshoz ez elég. Ha később megadod a Supabase-titkokat (3. lépés), a következő build már az igazi szerverhez kapcsolódik.
 
 ## 1. Repository létrehozása
 

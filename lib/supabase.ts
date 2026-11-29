@@ -9,6 +9,9 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? process.env.EXPO_PUBLIC_SUPA
 /** false, ha még nincs kitöltve a .env fájl */
 export const isConfigured = url.startsWith('https://') && key.length > 20;
 
+/** Szerver nélküli demó mód: kitalált adatok, minden a telefonon marad (lib/demo.ts). */
+export const DEMO = !isConfigured;
+
 export const supabase = createClient(url || 'https://placeholder.supabase.co', key || 'placeholder-key', {
   auth: {
     storage: Platform.OS === 'web' ? undefined : AsyncStorage,
@@ -30,5 +33,6 @@ export const PHOTO_BUCKET = 'review-photos';
 
 export function photoUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  if (/^(file|content|https?):/.test(path)) return path;
   return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }

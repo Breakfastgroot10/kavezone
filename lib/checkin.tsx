@@ -6,6 +6,8 @@ import { checkIn, getActiveCheckin, getCafe, leaveCafe, type ActiveCheckin } fro
 import { currentPosition, distanceM, LEAVE_M } from './geo';
 import { useAuth } from './auth';
 import { useT } from './i18n';
+import { DEMO } from './supabase';
+import { checkInCafe } from './demo';
 
 type Active = ActiveCheckin & { lat: number; lng: number; leaveM: number };
 
@@ -15,6 +17,8 @@ type CheckinState = {
   secondsLeft: number;
   refresh: () => Promise<void>;
   activate: (qrText: string) => Promise<Active>;
+  /** csak demó módban: aktiválás QR-kód nélkül */
+  activateDemo: (cafeId: string) => Promise<Active>;
   deactivate: (reason?: 'left' | 'manual' | 'expired') => Promise<void>;
 };
 
@@ -23,6 +27,7 @@ const Ctx = createContext<CheckinState>({
   secondsLeft: 0,
   refresh: async () => {},
   activate: async () => { throw new Error('no provider'); },
+  activateDemo: async () => { throw new Error('no provider'); },
   deactivate: async () => {},
 });
 
@@ -82,7 +87,7 @@ export function CheckinProvider({ children }: { children: React.ReactNode }) {
   // helyfigyelés, amíg aktív: ha elhagyod a kávézót, megszűnik az aktiválás
   useEffect(() => {
     let cancelled = false;
-    if (!active) return;
+    if (!active || DEMO) return;
     (async () => {
       try {
         const sub = await Location.watchPositionAsync(
@@ -102,18 +107,23 @@ export function CheckinProvider({ children }: { children: React.ReactNode }) {
   const activate = useCallback(async (qrText: string) => {
     const token = parseQr(qrText);
     if (!token) throw Object.assign(new Error('invalid_qr'), { code: 'invalid_qr' });
-    const pos = await currentPosition();
-    const r = await checkIn(token, pos.lat, pos.lng);
+    const pos = DEMO ? { lat: 0, lng: 0 } : await currentPosition();
+    return finish(await checkIn(token, pos.lat, pos.lng));
+  }, []);
+
+  const activateDemo = useCallback(async (cafeId: string) => finish(await checkInCafe(cafeId)), []);
+
+  async function finish(r: { checkin_id: string; cafe_id: string; cafe_name: string; expires_at: string }): Promise<Active> {
     const c = await getCafe(r.cafe_id);
     const a: Active = { checkin_id: r.checkin_id, cafe_id: r.cafe_id, cafe_name: r.cafe_name, expires_at: r.expires_at, lat: c.lat, lng: c.lng, leaveM: Math.max(LEAVE_M, c.range_m ?? 0) };
     setNow(Date.now());
     setActive(a);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     return a;
-  }, []);
+  }
 
   return (
-    <Ctx.Provider value={{ active, secondsLeft, refresh: load, activate, deactivate }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ active, secondsLeft, refresh: load, activate, activateDemo, deactivate }}>{children}</Ctx.Provider>
   );
 }
 

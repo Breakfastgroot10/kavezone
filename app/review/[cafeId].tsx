@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Haptics from 'expo-haptics';
 import { getCafe, submitReview, uploadPhoto, type CafeWithStats } from '@/lib/api';
-import { supabase, PHOTO_BUCKET } from '@/lib/supabase';
+import { supabase, PHOTO_BUCKET, DEMO } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { useCheckin, formatClock } from '@/lib/checkin';
 import { currentPosition } from '@/lib/geo';
@@ -103,10 +103,10 @@ export default function ReviewScreen() {
     let uploaded: string | null = null;
     try {
       setStep(t('review.stepLocation'));
-      const pos = await currentPosition();
+      const pos = DEMO ? { lat: 0, lng: 0 } : await currentPosition();
       if (photo) {
         setStep(t('review.stepUpload'));
-        uploaded = await uploadPhoto(userId, base64ToBytes(photo.base64));
+        uploaded = await uploadPhoto(userId, DEMO ? new Uint8Array(0) : base64ToBytes(photo.base64), photo.uri);
       }
       setStep(t('review.stepSave'));
       const r = await submitReview({
@@ -116,7 +116,7 @@ export default function ReviewScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setDone({ points: r.points, multiplier: Number(r.multiplier) });
     } catch (e) {
-      if (uploaded) supabase.storage.from(PHOTO_BUCKET).remove([uploaded]).catch(() => {});
+      if (uploaded && !DEMO) supabase.storage.from(PHOTO_BUCKET).remove([uploaded]).catch(() => {});
       if ((e as { code?: string })?.code === 'left_cafe') { deactivate('manual'); router.back(); }
       Alert.alert(t('review.failed'), errorText(e, t));
       refresh();

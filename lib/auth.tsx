@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase, isConfigured } from './supabase';
+import { supabase, DEMO } from './supabase';
 import { getProfile, type Profile } from './api';
+import { DEMO_USER, demoSession, demoSignIn, demoSignOut } from './demo';
 
 type AuthState = {
   ready: boolean;
@@ -10,6 +11,8 @@ type AuthState = {
   profile: Profile | null;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** csak demó módban: belépés szerver nélkül */
+  signInDemo: (name?: string) => Promise<void>;
 };
 
 const Ctx = createContext<AuthState>({
@@ -19,16 +22,21 @@ const Ctx = createContext<AuthState>({
   profile: null,
   refreshProfile: async () => {},
   signOut: async () => {},
+  signInDemo: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [demoUser, setDemoUser] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const userId = session?.user.id ?? null;
+  const userId = DEMO ? demoUser : session?.user.id ?? null;
 
   useEffect(() => {
-    if (!isConfigured) { setReady(true); return; }
+    if (DEMO) {
+      demoSession().then((u) => { setDemoUser(u); setReady(true); });
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
@@ -41,10 +49,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { refreshProfile(); }, [refreshProfile]);
 
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); setProfile(null); }, []);
+  const signOut = useCallback(async () => {
+    if (DEMO) { await demoSignOut(); setDemoUser(null); }
+    else await supabase.auth.signOut();
+    setProfile(null);
+  }, []);
+
+  const signInDemo = useCallback(async (name?: string) => {
+    await demoSignIn(name);
+    setDemoUser(DEMO_USER);
+  }, []);
 
   return (
-    <Ctx.Provider value={{ ready, session, userId, profile, refreshProfile, signOut }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ ready, session, userId, profile, refreshProfile, signOut, signInDemo }}>{children}</Ctx.Provider>
   );
 }
 

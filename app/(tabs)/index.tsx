@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n';
 import { useTheme, radius } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { useCheckin, formatClock } from '@/lib/checkin';
+import { DEMO } from '@/lib/supabase';
 import { CafeCard } from '@/components/CafeCard';
 import { Button, Card, Chip, Empty, Loading, Notice, Row, Screen, Txt } from '@/components/ui';
 
@@ -72,6 +73,7 @@ export default function Explore() {
         </Row>
         <Txt variant="h1" style={{ marginTop: 10 }}>{hello}</Txt>
         <Txt variant="muted">{t('explore.subtitle')}</Txt>
+        {DEMO ? <View style={{ marginTop: 10 }}><Notice tone="accent" icon="flask">{t('demo.banner')}</Notice></View> : null}
       </View>
 
       {active ? (
