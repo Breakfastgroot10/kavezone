@@ -53,7 +53,7 @@ jobs:
       - name: Csomagok telepítése
         run: |
           npm install --no-audit --no-fund
-          npm run setup
+
 
       - name: Android projekt előállítása
         run: npx expo prebuild --platform android --clean --no-install
