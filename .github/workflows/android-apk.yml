@@ -55,8 +55,19 @@ jobs:
           npm install --no-audit --no-fund
 
 
+      - name: Verziók ellenőrzése és igazítása
+        run: |
+          npx expo install --check || true
+          npx expo install --fix || true
+          npm ls expo-modules-autolinking expo-modules-core || true
+
       - name: Android projekt előállítása
         run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Expo modulok listája (hibakereséshez)
+        run: |
+          npx expo-modules-autolinking resolve --platform android --json > /tmp/autolink.json || true
+          node -e "const j=require('/tmp/autolink.json');(j.modules||[]).forEach((m,i)=>console.log(i,m.packageName,m.packageVersion,JSON.stringify((m.projects||[]).map(p=>p.publication||null))))" || true
 
       - name: APK fordítása
         working-directory: android
