@@ -17,22 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_KEY }}
-      EXPO_PUBLIC_PRIVACY_URL: ${{ secrets.EXPO_PUBLIC_PRIVACY_URL }}
-      EXPO_PUBLIC_TERMS_URL: ${{ secrets.EXPO_PUBLIC_TERMS_URL }}
-      EXPO_PUBLIC_SUPPORT_EMAIL: ${{ secrets.EXPO_PUBLIC_SUPPORT_EMAIL }}
-      GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
       CI: "1"
 
     steps:
       - name: Kód letöltése
         uses: actions/checkout@v4
-
-      - name: Titkos adatok ellenőrzése
-        run: |
-          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_KEY" ]; then
-            echo "::error::Hiányzik a Supabase-adat. Add meg: Settings → Secrets and variables → Actions → New repository secret: EXPO_PUBLIC_SUPABASE_URL és EXPO_PUBLIC_SUPABASE_KEY"
 
           fi
           if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
@@ -55,19 +44,11 @@ jobs:
           npm install --no-audit --no-fund
 
 
-      - name: Verziók ellenőrzése és igazítása
-        run: |
-          npx expo install --check || true
-          npx expo install --fix || true
-          npm ls expo-modules-autolinking expo-modules-core || true
+      - name: Verziók ellenőrzése
+        run: npx expo install --check || true
 
       - name: Android projekt előállítása
         run: npx expo prebuild --platform android --clean --no-install
-
-      - name: Expo modulok listája (hibakereséshez)
-        run: |
-          npx expo-modules-autolinking resolve --platform android --json > /tmp/autolink.json || true
-          node -e "const j=require('/tmp/autolink.json');(j.modules||[]).forEach((m,i)=>console.log(i,m.packageName,m.packageVersion,JSON.stringify((m.projects||[]).map(p=>p.publication||null))))" || true
 
       - name: APK fordítása
         working-directory: android
