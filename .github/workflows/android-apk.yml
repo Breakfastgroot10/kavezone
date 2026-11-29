@@ -1,0 +1,77 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_KEY }}
+      EXPO_PUBLIC_PRIVACY_URL: ${{ secrets.EXPO_PUBLIC_PRIVACY_URL }}
+      EXPO_PUBLIC_TERMS_URL: ${{ secrets.EXPO_PUBLIC_TERMS_URL }}
+      EXPO_PUBLIC_SUPPORT_EMAIL: ${{ secrets.EXPO_PUBLIC_SUPPORT_EMAIL }}
+      GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+      CI: "1"
+
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v4
+
+      - name: Titkos adatok ellenőrzése
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_KEY" ]; then
+            echo "::error::Hiányzik a Supabase-adat. Add meg: Settings → Secrets and variables → Actions → New repository secret: EXPO_PUBLIC_SUPABASE_URL és EXPO_PUBLIC_SUPABASE_KEY"
+            exit 1
+          fi
+          if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
+            echo "::warning::Nincs GOOGLE_MAPS_API_KEY, ezért a Térkép fül listát mutat térkép helyett."
+          fi
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Csomagok telepítése
+        run: |
+          npm install --no-audit --no-fund
+          npm run setup
+
+      - name: Android projekt előállítása
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: APK fordítása
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Fájl elnevezése
+        run: cp android/app/build/outputs/apk/release/app-release.apk "KaveZone-${{ github.run_number }}.apk"
+
+      - name: Feltöltés a Releases oldalra
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: KávéZone – build ${{ github.run_number }}
+          make_latest: true
+          body: |
+            Androidos tesztváltozat. Töltsd le a lenti .apk fájlt a telefonon, nyisd meg,
+            és engedélyezd az „ismeretlen forrásból” telepítést.
+          files: KaveZone-*.apk
