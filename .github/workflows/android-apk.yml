@@ -23,11 +23,6 @@ jobs:
       - name: Kód letöltése
         uses: actions/checkout@v4
 
-          fi
-          if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
-            echo "::warning::Nincs GOOGLE_MAPS_API_KEY, ezért a Térkép fül listát mutat térkép helyett."
-          fi
-
       - name: Node.js
         uses: actions/setup-node@v4
         with:
